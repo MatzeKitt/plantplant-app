@@ -16,7 +16,7 @@ knownRegions:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.0"
+    MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
     CODE_SIGN_STYLE: Automatic
     DEVELOPMENT_TEAM: ""
@@ -33,6 +33,9 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.kittmedia.plantplant
         GENERATE_INFOPLIST_FILE: YES
+        # The only cryptography is the SHA-256 photo hash of the export format, which is exempt, so
+        # App Store Connect skips the export-compliance question on every TestFlight build.
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_CFBundleDisplayName: PlantPlant
