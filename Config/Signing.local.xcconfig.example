@@ -1,0 +1,11 @@
+// Copy to `Signing.local.xcconfig` (gitignored), fill in your own team and run `make generate`.
+//
+// iOS devices sign Automatically, so Xcode creates the development and distribution profiles
+// (TestFlight, App Store) on its own. Set it here, not in Xcode's Signing pane: the pane writes
+// target-level settings, which outrank this file and are lost on `make generate`. The Simulator
+// needs no signing and stays ad-hoc.
+
+CODE_SIGN_STYLE[sdk=iphoneos*] = Automatic
+CODE_SIGN_IDENTITY[sdk=iphoneos*] = Apple Development
+// The team ID, shown under Membership details at developer.apple.com/account.
+DEVELOPMENT_TEAM[sdk=iphoneos*] = XXXXXXXXXX
