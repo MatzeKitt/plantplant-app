@@ -69,20 +69,34 @@ xcodebuild -downloadPlatform iOS      # installs the iOS 26 simulator runtime (m
 
 ### Generate & run
 
+**There is no `.xcodeproj` in the repository.** [project.yml](project.yml) is the source of truth
+and the generated project is gitignored. Generate it first:
+
 ```bash
-cd plantplant
-xcodegen generate
+make generate      # xcodegen generate
 open PlantPlant.xcodeproj
 ```
 
-In Xcode: select your **Development Team** for both the `PlantPlant` and
-`PlantPlantWidgetExtension` targets (Signing & Capabilities), pick an iOS 26 simulator, and
-Run. To build from the command line once the runtime is installed:
+Re-run it whenever `project.yml` changes or a file is added. Pick an iOS 26 simulator and Run.
+From the command line:
 
 ```bash
-xcodebuild -project PlantPlant.xcodeproj -scheme PlantPlant \
-  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' build
+make build         # build for the iOS Simulator (iPhone 17 Pro)
+make test          # run the test suites
+make check         # everything CI would run
+make clean         # remove build products and the generated project
 ```
+
+### Signing
+
+The Simulator build is **ad-hoc signed** and needs no Apple account. The settings live in
+[Config/Signing.xcconfig](Config/Signing.xcconfig), not in `project.yml`.
+
+To run on a device or archive for TestFlight, copy
+[Config/Signing.local.xcconfig.example](Config/Signing.local.xcconfig.example) to
+`Config/Signing.local.xcconfig` (gitignored), fill in your team and regenerate. iOS devices then
+sign Automatically with that team. Don't set signing in Xcode's Signing pane instead: it writes
+target-level settings, which outrank the file and are lost on `make generate`.
 
 ### Tests
 
@@ -100,6 +114,21 @@ is not installed on every machine.)
 DEBUG launch arguments make the screens scriptable without driving taps:
 `-seedSampleData`, `-seedSamplePhotos`, `-startTab reminders|plants|search|settings`,
 `-showScreen ExportData|ImportData`, `-exportSampleData <path>`, `-dumpNotifications`.
+
+## Releasing
+
+The app goes to TestFlight through Xcode Cloud. The generated Xcode project isn't committed, so
+[ci_scripts/ci_post_clone.sh](ci_scripts/ci_post_clone.sh) runs right after Xcode Cloud clones the
+repo. It installs XcodeGen, generates the project and writes a `Config/Signing.local.xcconfig` with
+Automatic signing for iOS. Xcode Cloud manages the certificates and profiles, and sets the build
+number itself. For a new version, raise `MARKETING_VERSION` in [project.yml](project.yml).
+
+The app's privacy manifest is [PrivacyInfo.xcprivacy](PlantPlant/Resources/PrivacyInfo.xcprivacy).
+Update it when the code starts using another required-reason API.
+
+To archive and upload by hand instead, use Product → Archive with "Any iOS Device" and then
+Distribute App → TestFlight & App Store. Each upload of the same version needs a higher
+`CURRENT_PROJECT_VERSION`.
 
 ## Configuration notes
 

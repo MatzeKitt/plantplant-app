@@ -17,9 +17,11 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.0.0"
+    # Xcode Cloud replaces the build number with its own on every archive, so this only matters
+    # for a local build. Raise MARKETING_VERSION for a new release.
     CURRENT_PROJECT_VERSION: "1"
-    CODE_SIGN_STYLE: Automatic
-    DEVELOPMENT_TEAM: ""
+    # Signing is not set here but in `Config/Signing.xcconfig`, attached to the app target below. A
+    # value here or in the target's `settings` would outrank that file and its local override.
     IPHONEOS_DEPLOYMENT_TARGET: "26.0"
     TARGETED_DEVICE_FAMILY: "1,2"
 
@@ -29,8 +31,15 @@ targets:
     platform: iOS
     sources:
       - path: PlantPlant
+    # Code signing, with an optional gitignored local override; see the file. XcodeGen leaves out
+    # its own presets for any setting this file defines — otherwise its target-level
+    # `CODE_SIGN_IDENTITY = "iPhone Developer"` would win over it.
+    configFiles:
+      Debug: Config/Signing.xcconfig
+      Release: Config/Signing.xcconfig
     settings:
       base:
+        # Must match the App ID and the App Store Connect record.
         PRODUCT_BUNDLE_IDENTIFIER: com.kittmedia.plantplant
         GENERATE_INFOPLIST_FILE: YES
         # The only cryptography is the SHA-256 photo hash of the export format, which is exempt, so
@@ -98,3 +107,5 @@ schemes:
       gatherCoverageData: false
     run:
       config: Debug
+    archive:
+      config: Release
