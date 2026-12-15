@@ -1,6 +1,6 @@
 PROJECT := PlantPlant.xcodeproj
 SCHEME  := PlantPlant
-IOS_DEST := platform=iOS Simulator,name=iPhone 17 Pro
+IOS_DEST := platform=iOS Simulator,name=iPhone 18 Pro
 
 .DEFAULT_GOAL := help
 

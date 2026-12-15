@@ -81,7 +81,7 @@ Re-run it whenever `project.yml` changes or a file is added. Pick an iOS 26 simu
 From the command line:
 
 ```bash
-make build         # build for the iOS Simulator (iPhone 17 Pro)
+make build         # build for the iOS Simulator (iPhone 18 Pro)
 make test          # run the test suites
 make check         # everything CI would run
 make clean         # remove build products and the generated project
@@ -105,7 +105,7 @@ The suites use **Swift Testing**, not XCTest, so `xcodebuild`'s own summary line
 
 ```bash
 xcodebuild test -project PlantPlant.xcodeproj -scheme PlantPlant \
-  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' 2>&1 | grep -E '✔|✘'
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro' 2>&1 | grep -E '✔|✘'
 ```
 
 (Use whatever device `xcrun simctl list devices available` actually lists — the plain "iPhone 17"
