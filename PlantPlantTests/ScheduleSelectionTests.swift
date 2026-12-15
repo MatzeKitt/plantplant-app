@@ -210,4 +210,22 @@ struct ScheduleSelectionTests {
         #expect(forward.first?.body == "Basil, Monstera")
         #expect(forward.first?.body == reversed.first?.body)
     }
+
+    @Test func notificationBodyCountsPlantsSharingAName() {
+        let day = Date(timeIntervalSince1970: 1_800_000_000)
+        func task(_ name: String, id: UUID = UUID(), type: CareType = .water) -> NotificationManager.CareTask {
+            NotificationManager.CareTask(plantID: id, plantName: name, type: type, fireDate: day)
+        }
+        let basil = UUID()
+        let coffee = UUID()
+        let plans = NotificationManager.buildPlans(tasks: [
+            task("Coffea Arabica", id: coffee), task("Coffea Arabica", id: coffee, type: .fertilize),
+            task("Coffea Arabica"), task("Coffea Arabica"), task("Coffea Arabica"),
+            // One plant with two tasks is still one plant, so it gets no count.
+            task("Basil", id: basil), task("Basil", id: basil, type: .fertilize)
+        ])
+
+        #expect(plans.count == 1)
+        #expect(plans.first?.body == "Basil, 4 × Coffea Arabica")
+    }
 }

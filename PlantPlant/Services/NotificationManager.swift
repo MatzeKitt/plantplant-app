@@ -144,7 +144,8 @@ final class NotificationManager: NSObject {
 
     /// Groups tasks that fire on the same calendar day into one plan: a lone task becomes an
     /// actionable single reminder ("<Plant>" / "<Care> reminder"); several become a summary
-    /// ("N care tasks" / list of plant names). Pure and deterministic so it can be unit-tested.
+    /// ("N care tasks" / list of plant names, see `plantNames`). Pure and deterministic so it can be
+    /// unit-tested.
     static func buildPlans(tasks: [CareTask], calendar: Calendar = .current) -> [NotificationPlan] {
         var byDay: [Date: [CareTask]] = [:]
         for task in tasks {
@@ -172,10 +173,9 @@ final class NotificationManager: NSObject {
                 body = String(localized: "\(task.type.label) reminder")
                 single = .init(plantID: task.plantID, type: task.type)
             } else {
-                let names = group.map(\.plantName).filter { !$0.isEmpty }
-                let distinct = (NSOrderedSet(array: names).array as? [String]) ?? names
+                let names = plantNames(in: group)
                 title = String(localized: "\(group.count) care tasks")
-                body = distinct.isEmpty ? String(localized: "Plant care") : distinct.joined(separator: ", ")
+                body = names.isEmpty ? String(localized: "Plant care") : names.joined(separator: ", ")
             }
 
             let comps = calendar.dateComponents([.year, .month, .day], from: fire)
@@ -183,6 +183,22 @@ final class NotificationManager: NSObject {
             plans.append(NotificationPlan(id: id, title: title, body: body, fireDate: fire, single: single))
         }
         return plans.sorted { $0.fireDate < $1.fireDate }
+    }
+
+    /// The plant names for a summary body, each listed once in the order `tasks` has them. A name
+    /// shared by several plants is prefixed with their number ("4 × Coffea Arabica"). That counts
+    /// plants, not tasks: one plant due for both water and fertilizer is still one plant.
+    private static func plantNames(in tasks: [CareTask]) -> [String] {
+        var order: [String] = []
+        var plantIDs: [String: Set<UUID>] = [:]
+        for task in tasks where !task.plantName.isEmpty {
+            if plantIDs[task.plantName] == nil { order.append(task.plantName) }
+            plantIDs[task.plantName, default: []].insert(task.plantID)
+        }
+        return order.map { name in
+            let count = plantIDs[name]?.count ?? 0
+            return count > 1 ? "\(count) × \(name)" : name
+        }
     }
 
     /// How many tasks are outstanding (due on or before `day`) given every enabled task's due
