@@ -13,9 +13,8 @@ enum PlantSort: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Applies this ordering to `plants`. Shared by the Plants tab and the Search tab so both
-    /// show the same active sort. The deadline sort precomputes each plant's sort keys once
-    /// (decorate–sort–undecorate) so comparisons don't recompute `startOfDay` repeatedly.
+    /// Applies this ordering to `plants`. The deadline sort precomputes each plant's sort keys
+    /// once (decorate–sort–undecorate) so comparisons don't recompute `startOfDay` repeatedly.
     func sorted(_ plants: [Plant]) -> [Plant] {
         switch self {
         case .name:
@@ -64,20 +63,41 @@ enum PlantSort: String, CaseIterable, Identifiable {
 }
 
 struct PlantsListView: View {
+    /// The search field's text for the search tab's copy of this page; `nil` on the Plants tab.
+    /// The field itself replaces the tab bar while the search tab is selected (see `RootTabView`).
+    var searchText: String? = nil
+
     @Query(filter: #Predicate<Plant> { !$0.isArchived })
     private var plants: [Plant]
 
     @AppStorage("plantSort") private var sort: PlantSort = .deadline
     @State private var showingAdd = false
     @State private var dayToken = 0
-
-    private var visiblePlants: [Plant] {
-        sort.sorted(plants)
-    }
-
     @State private var path: [Plant] = []
 
+    /// The debounced `searchText` that actually drives filtering, so a burst of keystrokes only
+    /// triggers one filter+sort.
+    @State private var query = ""
+
+    private var trimmedQuery: String {
+        query.trimmingCharacters(in: .whitespaces)
+    }
+
+    /// All plants until a query is entered, then those whose name or scientific name contains
+    /// it (ignoring case and diacritics) — always in the active sort.
+    private var visiblePlants: [Plant] {
+        let trimmed = trimmedQuery
+        guard !trimmed.isEmpty else { return sort.sorted(plants) }
+        return sort.sorted(plants.filter {
+            $0.name.localizedStandardContains(trimmed)
+                || $0.scientificName.localizedStandardContains(trimmed)
+        })
+    }
+
     var body: some View {
+        // Compute once per render rather than re-filtering/-sorting for each use below.
+        let visiblePlants = visiblePlants
+
         NavigationStack(path: $path) {
             Group {
                 if plants.isEmpty {
@@ -89,6 +109,8 @@ struct PlantsListView: View {
                         Button("Add Plant") { showingAdd = true }
                             .buttonStyle(.borderedProminent)
                     }
+                } else if visiblePlants.isEmpty {
+                    ContentUnavailableView.search(text: trimmedQuery)
                 } else {
                     List {
                         ForEach(visiblePlants) { plant in
@@ -101,7 +123,13 @@ struct PlantsListView: View {
             }
             .navigationTitle("Plants")
             .navigationDestination(for: Plant.self) { PlantDetailView(plant: $0) }
-            // Search lives in its own dedicated search tab (see `RootTabView`).
+            // Debounce: `.task(id:)` cancels the prior task on each keystroke, so `query` only
+            // catches up once typing pauses — keeping the field responsive while typing fast.
+            .task(id: searchText) {
+                if (try? await Task.sleep(for: .milliseconds(200))) != nil {
+                    query = searchText ?? ""
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Picker("Sort", selection: $sort) {
@@ -126,7 +154,7 @@ struct PlantsListView: View {
             #if DEBUG
             .onAppear {
                 let args = ProcessInfo.processInfo.arguments
-                if args.contains("-openFirstPlant"), path.isEmpty {
+                if searchText == nil, args.contains("-openFirstPlant"), path.isEmpty {
                     let target: Plant?
                     if args.contains("-openHistory") {
                         target = visiblePlants.max(by: { $0.sortedLogs.count < $1.sortedLogs.count })
@@ -137,7 +165,7 @@ struct PlantsListView: View {
                     }
                     if let target { path = [target] }
                 }
-                if args.contains("-openAddPlant") { showingAdd = true }
+                if searchText == nil, args.contains("-openAddPlant") { showingAdd = true }
             }
             #endif
         }

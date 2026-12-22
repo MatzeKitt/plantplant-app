@@ -38,6 +38,8 @@ struct RootTabView: View {
     @Environment(\.modelContext) private var context
     @ObservedObject private var router = AppRouter.shared
     @State private var dayToken = 0
+    /// The search tab's field text, which filters the Plants page shown in that tab.
+    @State private var searchText = ""
 
     /// Number of care tasks that are due today or overdue across all active plants.
     /// Skips objects that are being deleted (a `@Query` can briefly surface a just-deleted
@@ -63,12 +65,18 @@ struct RootTabView: View {
                 SettingsView()
             }
 
-            // A dedicated search tab (Apple's "search as a tab" pattern): the system places it
-            // at the trailing edge and turns the tab bar into a search field when selected.
+            // Apple's "search as a tab" pattern: the system places this tab apart at the trailing
+            // edge and turns the tab bar into a search field when it's selected. It shows the
+            // Plants page itself, filtered by that field, rather than a separate search page.
             Tab(value: AppTab.search, role: .search) {
-                PlantSearchView()
+                PlantsListView(searchText: searchText)
+                    .searchable(text: $searchText, prompt: "Search plants")
             }
         }
+        // Selecting the search tab focuses its field right away, so the tab bar gives way to just
+        // the search field like in Photos. Without it, iOS 27 also lines the search tab up with
+        // the others instead of setting it apart.
+        .tabViewSearchActivation(.searchTabSelection)
         // Re-evaluate the body on day rollover so `dueCount` (which depends on today's date
         // via `isOverdue`) recomputes — otherwise the tab/app-icon badge would keep yesterday's
         // count until the app is next backgrounded and foregrounded.

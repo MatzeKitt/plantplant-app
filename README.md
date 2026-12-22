@@ -12,8 +12,8 @@ with a **Liquid Glass** look and **dark mode** by default.
   enabled with its own interval (1–730 days). Defaults 7 / 30 / 3 / 365 / 30 days.
 - **Seasonal watering** — per-plant month sets that override the base watering interval, so a
   plant can drink weekly in summer and fortnightly in winter.
-- **Overview** — sort by deadline or by name, search (diacritic-insensitive, over both names),
-  and care-type chips on plants with something due.
+- **Overview** — sort by deadline or by name, search from the tab bar
+  (diacritic-insensitive, over both names), and care-type chips on plants with something due.
 - **Reminders tab** — a Reminders-app-style checklist grouped into Overdue / Today / Tomorrow /
   This Week / Later, each row tinted in its care-type colour; tap to mark done, swipe to snooze,
   or clear everything overdue and due today at once from the toolbar button.
