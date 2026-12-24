@@ -25,12 +25,20 @@ settings:
     IPHONEOS_DEPLOYMENT_TARGET: "26.0"
     TARGETED_DEVICE_FAMILY: "1,2"
 
+packages:
+  # Reports crashes to Rustrak; see `PlantPlant/App/CrashReporter.swift`.
+  Sentry:
+    url: https://github.com/getsentry/sentry-cocoa
+    from: 9.38.0
+
 targets:
   PlantPlant:
     type: application
     platform: iOS
     sources:
       - path: PlantPlant
+    dependencies:
+      - package: Sentry
     # Code signing, with an optional gitignored local override; see the file. XcodeGen leaves out
     # its own presets for any setting this file defines — otherwise its target-level
     # `CODE_SIGN_IDENTITY = "iPhone Developer"` would win over it.

@@ -115,15 +115,33 @@ DEBUG launch arguments make the screens scriptable without driving taps:
 `-seedSampleData`, `-seedSamplePhotos`, `-startTab reminders|plants|search|settings`,
 `-showScreen ExportData|ImportData`, `-exportSampleData <path>`, `-dumpNotifications`.
 
+## Crash reports
+
+When PlantPlant crashes, it sends a report to the developer the next time it starts, so the crash can be fixed. To turn that off, turn off Settings → Send crash reports.
+
+The reports go to `rustrak.kittmedia.com`, the developer's own server. It runs [Rustrak](https://rustrak.dev), an open source error tracker, so no third party receives them. The app creates them with the [Sentry SDK](https://github.com/getsentry/sentry-cocoa).
+
+A report contains:
+
+- where in the code the app crashed, and what its other threads were doing at that moment
+- the error message, and the file paths of the app and the system libraries it uses
+- the version of the app and when it was started
+- the device model, the system version, the region setting and the memory
+
+It contains no name, no account and no ID of you or your device. As with every connection, the server sees the IP address the report comes from. Nothing is sent unless the app crashes: no usage statistics, no network requests and no screenshots.
+
+For development: [`CrashReporter.swift`](PlantPlant/App/CrashReporter.swift) is the same in all of the developer's apps, and [`CrashReporterDSN.swift`](PlantPlant/App/CrashReporterDSN.swift) names the Rustrak project the reports go to, one per app and platform. Debug builds report nothing, unless they get a DSN in the environment variable `CRASH_REPORTER_DSN`. Then `kill -SEGV <pid>` makes a report to try it with. Crashes aren't reported while a debugger is attached.
+
 ## Releasing
 
 The app goes to TestFlight through Xcode Cloud. The generated Xcode project isn't committed, so
 [ci_scripts/ci_post_clone.sh](ci_scripts/ci_post_clone.sh) runs right after Xcode Cloud clones the
-repo. It installs XcodeGen, generates the project and writes a `Config/Signing.local.xcconfig` with
+repo. It installs XcodeGen, generates the project, resolves its packages and writes a `Config/Signing.local.xcconfig` with
 Automatic signing for iOS. Xcode Cloud manages the certificates and profiles, and sets the build
 number itself. For a new version, raise `MARKETING_VERSION` in [project.yml](project.yml).
 
 The app's privacy manifest is [PrivacyInfo.xcprivacy](PlantPlant/Resources/PrivacyInfo.xcprivacy).
+The crash reports are declared in the Sentry SDK's own manifest.
 Update it when the code starts using another required-reason API.
 
 To archive and upload by hand instead, use Product → Archive with "Any iOS Device" and then

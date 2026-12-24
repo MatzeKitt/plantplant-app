@@ -13,6 +13,7 @@ struct SettingsView: View {
     @AppStorage(NotificationManager.secondReminderEnabledKey) private var secondReminderEnabled = false
     @AppStorage(NotificationManager.secondReminderMinutesKey)
     private var secondReminderMinutes = NotificationManager.defaultSecondReminderMinutes
+    @AppStorage(CrashReporter.enabledKey) private var sendsCrashReports = true
     @State private var notificationStatus: UNAuthorizationStatus = .notDetermined
 
     /// Bridges a stored minutes-since-midnight value to a `Date` for a time picker.
@@ -92,6 +93,12 @@ struct SettingsView: View {
                     Text("Data")
                 } footer: {
                     Text("Save everything to one file — to move to PlantPlant on the web, or just to keep a copy. Import reads one back.")
+                }
+
+                Section {
+                    Toggle("Send crash reports", isOn: $sendsCrashReports)
+                } footer: {
+                    Text("When the app crashes, the developer gets a report with technical details, like the place in the code, the app's version and the device model.")
                 }
 
                 Section {
