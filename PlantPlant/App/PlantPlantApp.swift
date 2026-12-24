@@ -17,9 +17,12 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 @main
 struct PlantPlantApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    let container = SharedModelContainer.shared
+    let container: ModelContainer
 
     init() {
+        // Before the store opens, so a failure there is reported too.
+        CrashReporter.start()
+        container = SharedModelContainer.shared
         NotificationManager.shared.configure()
     }
 

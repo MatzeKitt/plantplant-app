@@ -9,8 +9,8 @@
 	<false/>
 	<key>NSPrivacyTrackingDomains</key>
 	<array/>
-	<!-- Nothing is collected by the developer: the library lives on the device, and an export goes
-	     only where the user saves or shares it. -->
+	<!-- The library lives on the device, and an export goes only where the user saves or shares it.
+	     The crash reports are declared in the Sentry SDK's own manifest. -->
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array/>
 	<key>NSPrivacyAccessedAPITypes</key>
